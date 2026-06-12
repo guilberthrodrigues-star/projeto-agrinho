@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🌾 Agro de Ação 3D - Sistema de Bônus</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body { 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a2a0a;
+        }
+        
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #0a3a0a, #020802);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            text-align: center;
+        }
+        
+        .intro-box {
+            background: rgba(0,0,0,0.88);
+            padding: 40px 50px;
+            border-radius: 30px;
+            border: 2px solid #FFD700;
+            max-width: 600px;
+            animation: fadeIn 0.5s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .intro-box h1 {
+            font-size: 46px;
+            margin: 0 0 10px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .intro-box h2 {
+            font-size: 24px;
+            margin: 0 0 20px;
+            color: #90EE90;
+        }
+        
+        button {
+            margin-top: 25px;
+            padding: 16px 50px;
+            font-size: 22px;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+        }
+        
+        #ui-container {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            color: white;
+            background: rgba(0,0,0,0.88);
+            padding: 12px 20px;
+            border-radius: 16px;
+            border-left: 4px solid #FFD700;
+            z-index: 100;
+            pointer-events: none;
+            font-family: monospace;
+            font-size: 13px;
+            backdrop-filter: blur(8px);
+            min-width: 290px;
+        }
+        
+        #ui-container h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            color: #FFD700;
+        }
+        
+        .score-value {
+            color: #FFD700;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .fuel-bar {
+            width: 150px;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+            display: inline-block;
+            margin-left: 8px;
+        }
+        
+        .fuel-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .time-indicator {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.85);
+            padding: 8px 18px;
+            border-radius: 30px;
+            color: white;
+            font-family: monospace;
+            font-size: 14px;
+            z-index: 100;
+            pointer-events: none;
+            border-right: 3px solid #FFD700;
+            backdrop-filter: blur(8px);
+        }
+        
+        .shop-panel {
+            position: fixed;
+            bottom: 80px;
+            right: 15px;
+            background: linear-gradient(135deg, #1a1a2e, #0f0f1a);
+            padding: 12px 18px;
+            border-radius: 40px;
+            color: #FFD700;
+            font-family: monospace;
+            font-size: 14px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            border: 1px solid #FFD700;
+            pointer-events: auto;
+            z-index: 150;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+        
+        .shop-panel:hover {
+            transform: scale(1.05);
+            background: #16213e;
+        }
+        
+        .shop-modal {
+            position: fixed;
+            bottom: 150px;
+            right: 20px;
+            background: rgba(10,20,10,0.98);
+            padding: 18px;
+            border-radius: 20px;
+            width: 320px;
+            backdrop-filter: blur(12px);
+            border: 2px solid #FFD700;
+            z-index: 160;
+            color: white;
+            font-family: monospace;
+            pointer-events: auto;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .shop-modal button {
+            padding: 8px;
+            font-size: 14px;
+            background: #2c5e2c;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .shop-modal button:hover {
+            background: #3e7e3e;
+        }
+        
+        .seed-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 5px 0;
+        }
+        
+        .seed-btn {
+            background: #4a6a3a !important;
+            font-size: 12px !important;
+            padding: 6px !important;
+        }
+        
+        .close-shop {
+            background: #8B0000 !important;
+        }
+        
+        .controls-hint {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            z-index: 100;
+            font-family: monospace;
+            color: #ccc;
+            backdrop-filter: blur(4px);
+        }
+        
+        canvas {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            z-index: 1 !important;
+        }
+        
+        .planting-info {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #FFD700;
+            font-family: monospace;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .seed-selected {
+            position: fixed;
+            bottom: 130px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #FFD700;
+            font-family: monospace;
+            pointer-events: none;
+            z-index: 100;
+            border-left: 3px solid #FFD700;
+        }
+        
+        .truck-info {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.85);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #FFD700;
+            font-family: monospace;
+            pointer-events: none;
+            z-index: 100;
+            border-right: 3px solid #FFA500;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="intro-screen">
+    <div class="intro-box">
+        <h1>🌾 AGRO DE AÇÃO 3D</h1>
+        <h2>💰 SISTEMA DE BÔNUS!</h2>
+        <p style="font-size: 18px;"><strong>🎮 CONTROLES:</strong></p>
+        <p>🔹 W/A/S/D : Movimentar<br>
+           🔹 1 : Trocar Trator | 2 : Trocar Semente<br>
+           🔹 ESPAÇO : Entrar/Sair do veículo<br>
+           🔹 SHIFT : ATIVAR COLHEITADEIRA!<br>
+           🔹 F : Pegar Vaca | G : Enviar Caminhão<br>
+           🔹 P : Faróis | C : Mercado | R : Reiniciar | E : Plantar</p>
+        <p style="margin-top: 20px; color: #FFD700;">💰 VACA: Compra 100💰 | Venda 150💰 (LUCRO 50💰)!</p>
+        <p style="margin-top: 10px; color: #00FF00;">⭐ BÔNUS: Estrelas douradas aparecem! Pegue-as para ganhar moedas extras!</p>
+        <p style="margin-top: 10px; color: #FF0000;">⚠️ ATENÇÃO: Se bater na vaca, ela MORRE e você PERDE! ⚠️</p>
+        <button id="startBtn">🚜 INICIAR JORNADA 🌾</button>
+    </div>
+</div>
+
+<div id="ui-container" style="display: none;">
+    <h2>🌾 FAZENDA SUSTENTÁVEL</h2>
+    <p>💰 MOEDAS: <span id="money" class="score-value">200</span></p>
+    <p>⭐ PONTOS: <span id="score" class="score-value">0</span></p>
+    <p>🚜 STATUS: <span id="status" style="color:#4CAF50;">No Trator</span></p>
+    <p>🌱 PLANTAS: <span id="plantCount" style="color:#FFD700;">0</span></p>
+    <p>🌾 PRONTAS: <span id="readyCount" style="color:#90EE90;">0</span></p>
+    <p>🐮 GADO: <span id="gadoCount" style="color:#90EE90;">6</span></p>
+    <p>💀 VACAS MORRIDAS: <span id="mortasCount" style="color:#FF0000;">0</span></p>
+    <p>⛽ COMBUSTÍVEL: <span id="fuelPercent">100</span>% 
+        <div class="fuel-bar"><div class="fuel-fill" id="fuelFill"></div></div>
+    </p>
+    <p>🚜 VEÍCULO: <span id="tratorTipo">Vermelho</span></p>
+</div>
+
+<div id="time-indicator" class="time-indicator" style="display: none;">🌞 DIA</div>
+<div id="truck-info" class="truck-info" style="display: none;">🚛 CAMINHÃO: <span id="truckCows">0</span>/6 | Enviar G | Lucro: 150💰/vaca</div>
+<div id="shop-panel" class="shop-panel" style="display: none;">🛒 MERCADO (C)</div>
+<div class="controls-hint" id="controls-hint" style="display: none;">🎮 W/A/S/D | 1=Trator | 2=Semente | F=Vaca | G=Enviar | ⭐=Bônus</div>
+<div class="planting-info" id="plantingInfo" style="display: none;">🌱 APERTE [E] para plantar | [2] para trocar semente</div>
+<div class="seed-selected" id="seedSelected" style="display: none;">🌽 SEMENTE: MILHO (15💰 | 3s) | Estoque: 3</div>
+
+<div id="shop-modal" class="shop-modal">
+    <h4 style="margin:0; text-align:center; color:#FFD700;">🏪 MERCADO</h4>
+    <p>💰 MOEDAS: <span id="shop-money">200</span></p>
+    <div class="seed-buttons">
+        <button id="buyCornSeed" class="seed-btn">🌽 MILHO (15💰 | 3s)</button>
+        <button id="buyWheatSeed" class="seed-btn">🌾 TRIGO (10💰 | 2.5s)</button>
+        <button id="buyCarrotSeed" class="seed-btn">🥕 CENOURA (12💰 | 3.5s)</button>
+        <button id="buyTomatoSeed" class="seed-btn">🍅 TOMATE (18💰 | 4s)</button>
+        <button id="buyStrawberrySeed" class="seed-btn">🍓 MORANGO (25💰 | 5s)</button>
+        <button id="buyPotatoSeed" class="seed-btn">🥔 BATATA (8💰 | 2s)</button>
+        <button id="buyCoffeeSeed" class="seed-btn">☕ CAFÉ (30💰 | 6s)</button>
+        <button id="buySoySeed" class="seed-btn">🌱 SOJA (20💰 | 4.5s)</button>
+    </div>
+    <button id="sellHarvestBtn">🥕 VENDER ESTOQUE</button>
+    <button id="buyCowBtn">🐮 COMPRAR VACA (100💰)</button>
+    <p style="font-size:11px;">🌾 Sementes: <span id="seedCount">3</span> | 🥕 Estoque: <span id="harvestCount">0</span> | 🐮 Vacas: <span id="cowCountShop">6</span></p>
+    <button id="closeShopBtn" class="close-shop">FECHAR</button>
+</div>
+
+<script>
+// ========== TIPOS DE SEMENTES ==========
+const sementesDisponiveis = {
+    milho: { nome: "MILHO", emoji: "🌽", preco: 15, tempoCrescimento: 3, valorVenda: 30, bonusValor: 45, cor: [255, 200, 50] },
+    trigo: { nome: "TRIGO", emoji: "🌾", preco: 10, tempoCrescimento: 2.5, valorVenda: 20, bonusValor: 30, cor: [220, 180, 40] },
+    cenoura: { nome: "CENOURA", emoji: "🥕", preco: 12, tempoCrescimento: 3.5, valorVenda: 25, bonusValor: 38, cor: [255, 120, 30] },
+    tomate: { nome: "TOMATE", emoji: "🍅", preco: 18, tempoCrescimento: 4, valorVenda: 35, bonusValor: 53, cor: [220, 50, 40] },
+    morango: { nome: "MORANGO", emoji: "🍓", preco: 25, tempoCrescimento: 5, valorVenda: 50, bonusValor: 75, cor: [220, 40, 80] },
+    batata: { nome: "BATATA", emoji: "🥔", preco: 8, tempoCrescimento: 2, valorVenda: 16, bonusValor: 24, cor: [180, 120, 60] },
+    cafe: { nome: "CAFÉ", emoji: "☕", preco: 30, tempoCrescimento: 6, valorVenda: 60, bonusValor: 90, cor: [100, 60, 30] },
+    soja: { nome: "SOJA", emoji: "🌱", preco: 20, tempoCrescimento: 4.5, valorVenda: 40, bonusValor: 60, cor: [100, 180, 60] }
+};
+
+let listaSementes = ["milho", "trigo", "cenoura", "tomate", "morango", "batata", "cafe", "soja"];
+let indiceSementeSelecionada = 0;
+let sementesInventario = {};
+
+// ========== SISTEMA DE BÔNUS ==========
+let bonusItems = [];
+let bonusTimer = 0;
+let bonusSpawnInterval = 180; // frames entre spawns
+
+class BonusItem {
+    constructor(x, z, tipo) {
+        this.x = x;
+        this.z = z;
+        this.tipo = tipo; // 'cow' ou 'plant'
+        this.tempoVida = 300; // 5 segundos
+        this.tamanho = 15;
+    }
+    
+    update() {
+        this.tempoVida--;
+        return this.tempoVida > 0;
+    }
+    
+    display() {
+        push();
+        translate(this.x, 12, this.z);
+        if (this.tipo === 'cow') {
+            // Estrela dourada sobre vaca
+            fill(255, 215, 0);
+            for(let i = 0; i < 5; i++) {
+                let angle = i * 72 * PI / 180;
+                let x2 = cos(angle) * 8;
+                let z2 = sin(angle) * 8;
+                push();
+                translate(x2, 0, z2);
+                sphere(3);
+                pop();
+            }
+            fill(255, 200, 50);
+            sphere(5);
+            fill(255, 255, 100);
+            textSize(10);
+            textAlign(CENTER, CENTER);
+            text("⭐", 0, -8);
+            text("+20💰", 0, 12);
+        } else {
+            // Moeda sobre planta
+            fill(255, 215, 0);
+            cylinder(8, 2);
+            fill(255, 200, 50);
+            push();
+            translate(0, -2, 0);
+            cylinder(6, 1);
+            pop();
+            fill(255, 255, 100);
+            textSize(9);
+            textAlign(CENTER, CENTER);
+            text("💰", 0, -4);
+            text("+15💰", 0, 8);
+        }
+        pop();
+    }
+}
+
+function spawnBonus() {
+    // 30% de chance de spawnar bônus
+    if (random() > 0.3) return;
+    
+    // Escolher entre vaca ou planta
+    if (gado.length > 0 && random() > 0.5) {
+        // Bônus em cima de uma vaca
+        let vaca = gado[Math.floor(random(gado.length))];
+        bonusItems.push(new BonusItem(vaca.x, vaca.z, 'cow'));
+    } else if (plantas.length > 0) {
+        // Bônus em cima de uma planta
+        let planta = plantas[Math.floor(random(plantas.length))];
+        bonusItems.push(new BonusItem(planta.x, planta.z, 'plant'));
+    }
+}
+
+function coletarBonus() {
+    let posX = noTrator ? tratorX : jogadorX;
+    let posZ = noTrator ? tratorZ : jogadorZ;
+    
+    for (let i = 0; i < bonusItems.length; i++) {
+        let bonus = bonusItems[i];
+        if (dist(posX, posZ, bonus.x, bonus.z) < 30) {
+            if (bonus.tipo === 'cow') {
+                let ganho = 20;
+                moedas += ganho;
+                pontuacao += 5;
+                mensagemAviso = `⭐ BÔNUS VACA! +${ganho}💰!`;
+            } else {
+                let ganho = 15;
+                moedas += ganho;
+                pontuacao += 3;
+                mensagemAviso = `💰 BÔNUS PLANTAÇÃO! +${ganho}💰!`;
+            }
+            msgTimer = 50;
+            bonusItems.splice(i, 1);
+            atualizarUI();
+            break;
+        }
+    }
+}
+
+// ========== SISTEMA DO CAMINHÃO ==========
+let caminhao = {
+    x: -300,
+    z: -100,
+    vacasCarregadas: 0,
+    capacidadeMax: 6,
+    viajando: false,
+    tempoViagem: 0,
+    tempoTotalViagem: 180
+};
+
+let vacaSegurando = null;
+let distanciaPegarVaca = 35;
+
+function pegarVaca() {
+    if (!jogoIniciado) return;
+    if (noTrator) {
+        mensagemAviso = "🚛 Desça do veículo (ESPAÇO) para pegar vacas!";
+        msgTimer = 60;
+        return;
+    }
+    
+    if (caminhao.viajando) {
+        mensagemAviso = "🚛 Caminhão está viajando! Aguarde!";
+        msgTimer = 50;
+        return;
+    }
+    
+    if (vacaSegurando) {
+        let distCaminhao = dist(jogadorX, jogadorZ, caminhao.x, caminhao.z);
+        if (distCaminhao < 50 && caminhao.vacasCarregadas < caminhao.capacidadeMax) {
+            caminhao.vacasCarregadas++;
+            vacaSegurando = null;
+            mensagemAviso = `🐮 Vaca no caminhão! (${caminhao.vacasCarregadas}/${caminhao.capacidadeMax}) Próxima venda: ${caminhao.vacasCarregadas * 150}💰`;
+            msgTimer = 60;
+            atualizarTruckInfo();
+        } else if (caminhao.vacasCarregadas >= caminhao.capacidadeMax) {
+            mensagemAviso = "🚛 Caminhão cheio! Envie com G! Lucro: 150💰/vaca!";
+            msgTimer = 50;
+        } else {
+            mensagemAviso = "🚛 Chegue mais perto do caminhão!";
+            msgTimer = 40;
+        }
+        return;
+    }
+    
+    for (let i = 0; i < gado.length; i++) {
+        let v = gado[i];
+        if (dist(jogadorX, jogadorZ, v.x, v.z) < distanciaPegarVaca) {
+            vacaSegurando = gado.splice(i, 1)[0];
+            mensagemAviso = `🐮 Vaca pegada! Leve ao caminhão! Vender por 150💰 cada!`;
+            msgTimer = 70;
+            atualizarUI();
+            break;
+        }
+    }
+    
+    if (!vacaSegurando) {
+        mensagemAviso = "🐮 Chegue perto de uma vaca para pegá-la!";
+        msgTimer = 40;
+    }
+}
+
+function enviarCaminhao() {
+    if (!jogoIniciado) return;
+    if (caminhao.viajando) {
+        mensagemAviso = "🚛 Caminhão já viajando!";
+        msgTimer = 50;
+        return;
+    }
+    
+    if (caminhao.vacasCarregadas === 0) {
+        mensagemAviso = "🚛 Caminhão vazio! Coloque vacas (F) - Cada vaca vale 150💰!";
+        msgTimer = 50;
+        return;
+    }
+    
+    caminhao.viajando = true;
+    caminhao.tempoViagem = 0;
+    let ganho = caminhao.vacasCarregadas * 150; // LUCRO DE 50💰 POR VACA (compra 100, vende 150)
+    moedas += ganho;
+    pontuacao += caminhao.vacasCarregadas * 20;
+    mensagemAviso = `🚛 Caminhão partiu! Vendeu ${caminhao.vacasCarregadas} vacas por ${ganho}💰! Lucro: ${caminhao.vacasCarregadas * 50}💰! +${caminhao.vacasCarregadas * 20} pontos!`;
+    msgTimer = 100;
+    caminhao.vacasCarregadas = 0;
+    atualizarTruckInfo();
+    atualizarUI();
+}
+
+function atualizarCaminhao() {
+    if (caminhao.viajando) {
+        caminhao.tempoViagem++;
+        if (caminhao.tempoViagem >= caminhao.tempoTotalViagem) {
+            caminhao.viajando = false;
+            mensagemAviso = "🚛 Caminhão voltou! Pronto para mais vacas! (Lucro 150💰/vaca)";
+            msgTimer = 80;
+        }
+    }
+}
+
+function atualizarTruckInfo() {
+    document.getElementById('truckCows').innerText = caminhao.vacasCarregadas;
+}
+
+function atualizarVacaSeguindo() {
+    if (vacaSegurando) {
+        let angulo = atan2(jogadorZ - vacaSegurando.z, jogadorX - vacaSegurando.x);
+        vacaSegurando.x += cos(angulo) * 3;
+        vacaSegurando.z += sin(angulo) * 3;
+        vacaSegurando.angulo = angulo;
+        if (dist(jogadorX, jogadorZ, vacaSegurando.x, vacaSegurando.z) > 60) {
+            vacaSegurando = null;
+            mensagemAviso = "🐮 A vaca escapou!";
+            msgTimer = 50;
+        }
+    }
+}
+
+function iniciarInventario() {
+    for (let key in sementesDisponiveis) {
+        sementesInventario[key] = 0;
+    }
+    sementesInventario.milho = 3;
+}
+
+function getTotalSementes() {
+    let total = 0;
+    for (let key in sementesInventario) {
+        total += sementesInventario[key];
+    }
+    return total;
+}
+
+function trocarSemente() {
+    indiceSementeSelecionada = (indiceSementeSelecionada + 1) % listaSementes.length;
+    let novoSemente = listaSementes[indiceSementeSelecionada];
+    let sInfo = sementesDisponiveis[novoSemente];
+    mensagemAviso = `🔄 Semente: ${sInfo.emoji} ${sInfo.nome} | Preço: ${sInfo.preco}💰 | Venda: ${sInfo.valorVenda}💰 | Bônus: ${sInfo.bonusValor}💰`;
+    msgTimer = 80;
+    atualizarSeedSelected();
+}
+
+function atualizarSeedSelected() {
+    let s = sementesDisponiveis[listaSementes[indiceSementeSelecionada]];
+    let qtd = sementesInventario[listaSementes[indiceSementeSelecionada]];
+    document.getElementById('seedSelected').innerHTML = `${s.emoji} SEMENTE: ${s.nome} (${s.preco}💰 | ${s.tempoCrescimento}s) | Vende: ${s.valorVenda}💰 | Bônus: ${s.bonusValor}💰 | Estoque: ${qtd}`;
+}
+
+// ========== CONFIGURAÇÕES ==========
+function iniciarTelaCheia() {
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+}
+
+let plantas = [];
+let colheitasInventario = {};
+let moedas = 200;
+let pontuacao = 0;
+let jogoIniciado = false;
+let warningTimer = 0;
+let warningMessage = "";
+let vacasMortas = 0;
+
+let tratorX = 0, tratorZ = 180, tratorAngulo = 0;
+let jogadorX = 40, jogadorZ = 230, jogadorAngulo = 0;
+let noTrator = true;
+let esteiraRotacao = 0;
+
+let gado = [];
+let arvores = [];
+let combustivelTrator = 100;
+let combustivelColheitadeira = 100;
+let combustivelMax = 100;
+let posto = { x: -300, z: -200 };
+let mercado = { x: 420, z: 280 };
+let tratorIndex = 0;
+
+let cercado = { x1: 140, x2: 360, z1: -40, z2: 170 };
+
+let tratores = [
+    { nome: "Vermelho", cor: [220, 50, 40], corSec: [200, 50, 40], velocidade: 5.5, consumo: 2.0, emoji: "🚜" },
+    { nome: "Azul", cor: [40, 80, 220], corSec: [40, 70, 200], velocidade: 6.0, consumo: 2.2, emoji: "🚜" },
+    { nome: "Verde", cor: [40, 180, 60], corSec: [40, 160, 50], velocidade: 5.0, consumo: 1.5, emoji: "🌿" },
+    { nome: "Amarelo", cor: [220, 180, 40], corSec: [200, 160, 30], velocidade: 5.8, consumo: 2.1, emoji: "⭐" },
+    { nome: "Branco", cor: [200, 200, 210], corSec: [180, 180, 190], velocidade: 5.2, consumo: 1.8, emoji: "✨" }
+];
+let colheitadeira = { nome: "Colheitadeira", cor: [255, 140, 0], corSec: [200, 100, 0], velocidade: 4.5, consumo: 3.0, emoji: "🌾" };
+let veiculoAtual = null;
+let modoColheitadeira = false;
+let mensagemAviso = "";
+let msgTimer = 0;
+let rodaRotacao = 0;
+let fumacaParticles = [];
+let tempoCiclo = 0;
+let cicloDuracao = 60;
+let estagioDia = 0;
+let faroisLigados = false;
+let shopAberto = false;
+
+function getCoresHorario() {
+    if (estagioDia === 0) return { bg: [100, 180, 240], luzDir: [255, 255, 200], intensidade: 1.0, ambientInt: 150 };
+    if (estagioDia === 1) return { bg: [210, 120, 60], luzDir: [255, 180, 100], intensidade: 0.7, ambientInt: 100 };
+    return { bg: [20, 30, 60], luzDir: [80, 100, 150], intensidade: 0.35, ambientInt: 50 };
+}
+
+function setup() {
+    createCanvas(windowWidth, windowHeight, WEBGL);
+    frameRate(60);
+    
+    document.getElementById('startBtn').addEventListener('click', () => {
+        iniciarTelaCheia();
+        iniciarJogo();
+    });
+    
+    window.addEventListener('keydown', (e) => {
+        const teclas = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'w', 's', 'a', 'd', '1', '2', 'f', 'F', 'g', 'G', 'Shift', 'p', 'P', 'c', 'C', 'r', 'R', 'e', 'E'];
+        if (teclas.includes(e.key) && jogoIniciado) e.preventDefault();
+        if ((e.key === 'c' || e.key === 'C') && jogoIniciado) toggleShop();
+        if ((e.key === 'e' || e.key === 'E') && jogoIniciado) plantarSemente();
+        if ((e.key === 'r' || e.key === 'R') && jogoIniciado) iniciarJogo();
+        if (e.key === '1' && jogoIniciado) trocarVeiculo();
+        if (e.key === '2' && jogoIniciado) trocarSemente();
+        if ((e.key === 'f' || e.key === 'F') && jogoIniciado) pegarVaca();
+        if ((e.key === 'g' || e.key === 'G') && jogoIniciado) enviarCaminhao();
+        if (e.key === 'Shift' && jogoIniciado) ativarColheitadeira();
+        if ((e.key === 'p' || e.key === 'P') && jogoIniciado) {
+            faroisLigados = !faroisLigados;
+            mensagemAviso = faroisLigados ? "💡 FARÓIS LIGADOS!" : "🔦 FARÓIS DESLIGADOS!";
+            msgTimer = 60;
+        }
+        if (e.key === ' ' && jogoIniciado) {
+            if (noTrator) {
+                jogadorX = tratorX + 40;
+                jogadorZ = tratorZ;
+                jogadorAngulo = tratorAngulo;
+                noTrator = false;
+                mensagemAviso = "👨‍🌾 Saiu do veículo - Pegue vacas com F! Bônus aparecem!";
+                msgTimer = 60;
+            } else {
+                if (dist(tratorX, tratorZ, jogadorX, jogadorZ) < 120) {
+                    noTrator = true;
+                    if (vacaSegurando) {
+                        gado.push(vacaSegurando);
+                        vacaSegurando = null;
+                    }
+                    mensagemAviso = modoColheitadeira ? "🌾 Entrou na Colheitadeira" : "🚜 Entrou no Trator";
+                    msgTimer = 60;
+                }
+            }
+        }
+    });
+    
+    document.getElementById('shop-panel')?.addEventListener('click', toggleShop);
+    document.getElementById('closeShopBtn')?.addEventListener('click', toggleShop);
+    document.getElementById('sellHarvestBtn')?.addEventListener('click', venderColheita);
+    document.getElementById('buyCowBtn')?.addEventListener('click', comprarVaca);
+    
+    document.getElementById('buyCornSeed')?.addEventListener('click', () => comprarSementeEspecifica("milho"));
+    document.getElementById('buyWheatSeed')?.addEventListener('click', () => comprarSementeEspecifica("trigo"));
+    document.getElementById('buyCarrotSeed')?.addEventListener('click', () => comprarSementeEspecifica("cenoura"));
+    document.getElementById('buyTomatoSeed')?.addEventListener('click', () => comprarSementeEspecifica("tomate"));
+    document.getElementById('buyStrawberrySeed')?.addEventListener('click', () => comprarSementeEspecifica("morango"));
+    document.getElementById('buyPotatoSeed')?.addEventListener('click', () => comprarSementeEspecifica("batata"));
+    document.getElementById('buyCoffeeSeed')?.addEventListener('click', () => comprarSementeEspecifica("cafe"));
+    document.getElementById('buySoySeed')?.addEventListener('click', () => comprarSementeEspecifica("soja"));
+}
+
+function toggleShop() {
+    if (!jogoIniciado) return;
+    shopAberto = !shopAberto;
+    let modal = document.getElementById('shop-modal');
+    modal.style.display = shopAberto ? 'flex' : 'none';
+    if (shopAberto) atualizarShopUI();
+}
+
+function atualizarShopUI() {
+    document.getElementById('shop-money').innerText = moedas;
+    document.getElementById('seedCount').innerText = getTotalSementes();
+    let totalEstoque = 0;
+    for (let key in colheitasInventario) totalEstoque += colheitasInventario[key];
+    document.getElementById('harvestCount').innerText = totalEstoque;
+    document.getElementById('cowCountShop').innerText = gado.length;
+}
+
+function comprarSementeEspecifica(tipo) {
+    let semente = sementesDisponiveis[tipo];
+    if (moedas >= semente.preco) {
+        moedas -= semente.preco;
+        sementesInventario[tipo]++;
+        mensagemAviso = `🌱 ${semente.emoji} ${semente.nome} comprada! Vende por ${semente.valorVenda}💰 | Bônus: ${semente.bonusValor}💰`;
+        msgTimer = 60;
+        atualizarShopUI();
+        atualizarUI();
+        atualizarSeedSelected();
+    } else {
+        mensagemAviso = `💰 Moedas insuficientes! (${semente.preco}💰)`;
+        msgTimer = 60;
+    }
+}
+
+function comprarVaca() {
+    if (moedas >= 100) {
+        moedas -= 100;
+        gado.push({
+            x: random(cercado.x1 + 30, cercado.x2 - 30),
+            z: random(cercado.z1 + 30, cercado.z2 - 30),
+            angulo: random(TWO_PI),
+            velocidade: random(0.8, 1.5),
+            direcao: random(TWO_PI)
+        });
+        mensagemAviso = "🐮 Vaca comprada por 100💰! Venda por 150💰 (Lucro 50💰)! Use F para pegar!";
+        msgTimer = 80;
+        atualizarShopUI();
+        atualizarUI();
+    } else {
+        mensagemAviso = "💰 Moedas insuficientes! (100💰)";
+        msgTimer = 60;
+    }
+}
+
+function venderColheita() {
+    let totalGanho = 0;
+    let totalItens = 0;
+    for (let key in colheitasInventario) {
+        let qtd = colheitasInventario[key];
+        if (qtd > 0) {
+            totalGanho += qtd * sementesDisponiveis[key].bonusValor;
+            totalItens += qtd;
+            pontuacao += qtd * 8;
+            colheitasInventario[key] = 0;
+        }
+    }
+    if (totalItens > 0) {
+        moedas += totalGanho;
+        mensagemAviso = `💰 Vendeu ${totalItens} colheitas com BÔNUS! +${totalGanho}💰!`;
+        msgTimer = 70;
+        atualizarShopUI();
+        atualizarUI();
+    } else {
+        mensagemAviso = "🥕 Você não tem colheitas!";
+        msgTimer = 60;
+    }
+}
+
+function plantarSemente() {
+    if (!jogoIniciado) return;
+    let sementeAtualKey = listaSementes[indiceSementeSelecionada];
+    let sementeAtual = sementesDisponiveis[sementeAtualKey];
+    if (sementesInventario[sementeAtualKey] <= 0) {
+        mensagemAviso = `❌ Sem sementes de ${sementeAtual.nome}! Compre no mercado!`;
+        msgTimer = 60;
+        return;
+    }
+    let posX = noTrator ? tratorX : jogadorX;
+    let posZ = noTrator ? tratorZ : jogadorZ;
+    for (let p of plantas) {
+        if (dist(posX, posZ, p.x, p.z) < 35) {
+            mensagemAviso = "⚠️ Planta muito próxima!";
+            msgTimer = 60;
+            return;
+        }
+    }
+    sementesInventario[sementeAtualKey]--;
+    plantas.push({
+        x: posX, z: posZ, tipo: sementeAtualKey,
+        estagio: 0, tempoEstagio: 0, tempoNecessario: sementeAtual.tempoCrescimento, pronto: false
+    });
+    mensagemAviso = `${sementeAtual.emoji} ${sementeAtual.nome} plantada! Venda com bônus: ${sementeAtual.bonusValor}💰`;
+    msgTimer = 80;
+    atualizarShopUI();
+    atualizarUI();
+    atualizarSeedSelected();
+}
+
+function atualizarCrescimentoPlantas(deltaTime) {
+    for (let i = 0; i < plantas.length; i++) {
+        let p = plantas[i];
+        let sInfo = sementesDisponiveis[p.tipo];
+        if (p.estagio < 3) {
+            p.tempoEstagio += deltaTime;
+            if (p.tempoEstagio >= (sInfo.tempoCrescimento / 3)) {
+                p.tempoEstagio = 0;
+                p.estagio++;
+                if (p.estagio === 3) {
+                    p.pronto = true;
+                    warningMessage = `🌾 ${sInfo.emoji} ${sInfo.nome} PRONTA! Venda com BÔNUS: ${sInfo.bonusValor}💰`;
+                    warningTimer = 180;
+                }
+            }
+        }
+    }
+}
+
+function colherComColheitadeira() {
+    if (!modoColheitadeira || !noTrator) return false;
+    for (let i = 0; i < plantas.length; i++) {
+        let p = plantas[i];
+        if (p.estagio === 3 && dist(tratorX, tratorZ, p.x, p.z) < 55) {
+            let sInfo = sementesDisponiveis[p.tipo];
+            plantas.splice(i, 1);
+            i--;
+            moedas += sInfo.valorVenda;
+            pontuacao += 12;
+            if (!colheitasInventario[p.tipo]) colheitasInventario[p.tipo] = 0;
+            colheitasInventario[p.tipo]++;
+            mensagemAviso = `💰 Colheu ${sInfo.emoji} ${sInfo.nome}! +${sInfo.valorVenda}💰! Venda no mercado por ${sInfo.bonusValor}💰!`;
+            msgTimer = 70;
+            atualizarShopUI();
+            atualizarUI();
+        }
+    }
+    return false;
+}
+
+function matarVacaComTrator() {
+    if (!noTrator) return;
+    for (let i = 0; i < gado.length; i++) {
+        let v = gado[i];
+        if (dist(tratorX, tratorZ, v.x, v.z) < 40) {
+            gado.splice(i, 1);
+            i--;
+            vacasMortas++;
+            pontuacao = Math.max(pontuacao - 15, -999);
+            mensagemAviso = "💀 VACA MORREU ATROPELADA! -15 PONTOS! Prejuízo de 100💰! 💀";
+            msgTimer = 100;
+            atualizarUI();
+            for(let s = 0; s < 10; s++) {
+                fumacaParticles.push({ x: v.x, y: 15, z: v.z, size: random(3,8), life: 200, vx: random(-2,2), vy: random(-2,2), vz: random(-2,2), cor: [255, 0, 0] });
+            }
+            break;
+        }
+    }
+}
+
+function manterVacasNoCercado() {
+    for (let i = 0; i < gado.length; i++) {
+        let v = gado[i];
+        v.x = constrain(v.x, cercado.x1 + 15, cercado.x2 - 15);
+        v.z = constrain(v.z, cercado.z1 + 15, cercado.z2 - 15);
+        if (v.x <= cercado.x1 + 20 || v.x >= cercado.x2 - 20 || v.z <= cercado.z1 + 20 || v.z >= cercado.z2 - 20) {
+            v.direcao = random(TWO_PI);
+        }
+    }
+}
+
+function criarArvoresEmFileiras() {
+    let arvoresList = [];
+    for (let x = -550; x <= 550; x += 45) { arvoresList.push({ x: x, z: -430 }); arvoresList.push({ x: x, z: 430 }); }
+    for (let z = -400; z <= 400; z += 45) { arvoresList.push({ x: -550, z: z }); arvoresList.push({ x: 550, z: z }); }
+    return arvoresList;
+}
+
+function iniciarJogo() {
+    document.getElementById('intro-screen').style.display = 'none';
+    document.getElementById('ui-container').style.display = 'block';
+    document.getElementById('time-indicator').style.display = 'block';
+    document.getElementById('truck-info').style.display = 'block';
+    document.getElementById('shop-panel').style.display = 'block';
+    document.getElementById('controls-hint').style.display = 'block';
+    document.getElementById('plantingInfo').style.display = 'block';
+    document.getElementById('seedSelected').style.display = 'block';
+    
+    jogoIniciado = true;
+    tratorX = 0; tratorZ = 180; tratorAngulo = 0;
+    jogadorX = 40; jogadorZ = 230; jogadorAngulo = 0;
+    noTrator = true;
+    pontuacao = 0;
+    moedas = 200;
+    colheitasInventario = {};
+    plantas = [];
+    vacasMortas = 0;
+    vacaSegurando = null;
+    bonusItems = [];
+    caminhao = { x: -300, z: -100, vacasCarregadas: 0, capacidadeMax: 6, viajando: false, tempoViagem: 0, tempoTotalViagem: 180 };
+    combustivelTrator = 100;
+    combustivelColheitadeira = 100;
+    tratorIndex = 0;
+    modoColheitadeira = false;
+    veiculoAtual = tratores[0];
+    
+    iniciarInventario();
+    indiceSementeSelecionada = 0;
+    atualizarSeedSelected();
+    atualizarTruckInfo();
+    
+    gado = [];
+    for (let i = 0; i < 6; i++) {
+        gado.push({ x: random(cercado.x1 + 30, cercado.x2 - 30), z: random(cercado.z1 + 30, cercado.z2 - 30), angulo: random(TWO_PI), velocidade: random(0.8, 1.5), direcao: random(TWO_PI) });
+    }
+    
+    arvores = criarArvoresEmFileiras();
+    
+    document.getElementById("tratorTipo").innerText = tratores[0].nome;
+    mensagemAviso = "💰 NOVO SISTEMA DE BÔNUS! Estrelas douradas aparecem! Colete-as para ganhar moedas! Vaca: Compra 100💰 | Vende 150💰 (Lucro 50💰)!";
+    msgTimer = 300;
+    atualizarUI();
+}
+
+function contarPlantasProntas() {
+    let prontas = 0;
+    for (let p of plantas) if (p.estagio === 3) prontas++;
+    return prontas;
+}
+
+function atualizarUI() {
+    document.getElementById("score").innerText = pontuacao;
+    document.getElementById("money").innerText = moedas;
+    document.getElementById("status").innerHTML = noTrator ? (modoColheitadeira ? "🌾 COLHEITADEIRA" : "🚜 No Trator") : (vacaSegurando ? "👨‍🌾 Carregando Vaca 🐮" : "👨‍🌾 A Pé");
+    document.getElementById("plantCount").innerText = plantas.length;
+    document.getElementById("readyCount").innerText = contarPlantasProntas();
+    document.getElementById("gadoCount").innerText = gado.length;
+    document.getElementById("mortasCount").innerText = vacasMortas;
+    let fuel = modoColheitadeira ? combustivelColheitadeira : combustivelTrator;
+    let perc = (fuel / combustivelMax) * 100;
+    document.getElementById("fuelPercent").innerText = Math.floor(perc);
+    document.getElementById("fuelFill").style.width = perc + "%";
+    atualizarTruckInfo();
+}
+
+function getCombustivelAtual() { return modoColheitadeira ? combustivelColheitadeira : combustivelTrator; }
+function setCombustivel(val) { if(modoColheitadeira) combustivelColheitadeira = constrain(val,0,combustivelMax); else combustivelTrator = constrain(val,0,combustivelMax); }
+function consumirComb(c) { if(modoColheitadeira) combustivelColheitadeira = max(combustivelColheitadeira - c, 0); else combustivelTrator = max(combustivelTrator - c, 0); }
+function trocarVeiculo() { if(!modoColheitadeira) { tratorIndex = (tratorIndex+1)%tratores.length; veiculoAtual = tratores[tratorIndex]; mensagemAviso = "🚜 Trator "+veiculoAtual.nome; msgTimer=60; document.getElementById("tratorTipo").innerText = veiculoAtual.nome; } else { mensagemAviso = "⚠️ Desative a colheitadeira (SHIFT)!"; msgTimer=60; } }
+function ativarColheitadeira() { if(!noTrator) { mensagemAviso = "⚠️ Entre no veículo primeiro!"; msgTimer=60; return; } modoColheitadeira = !modoColheitadeira; veiculoAtual = modoColheitadeira ? colheitadeira : tratores[tratorIndex]; document.getElementById("tratorTipo").innerText = modoColheitadeira ? "COLHEITADEIRA" : veiculoAtual.nome; mensagemAviso = modoColheitadeira ? "🌾 COLHEITADEIRA ATIVADA! Colheita rende bônus!" : "🚜 Trator ativado."; msgTimer=70; }
+function reabastecer() { if(getCombustivelAtual()<combustivelMax) { setCombustivel(combustivelMax); mensagemAviso = modoColheitadeira ? "⛽ COLHEITADEIRA ABASTECIDA!" : "⛽ TRATOR ABASTECIDO!"; msgTimer=60; } }
+function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+// Funções de desenho (resumidas)
+function desenharJogadorSimples() {
+    push();
+    translate(jogadorX, 12, jogadorZ);
+    rotateY(jogadorAngulo);
+    fill(30, 120, 210);
+    box(18, 30, 16);
+    fill(255, 220, 180);
+    translate(0, -22, 0);
+    sphere(11);
+    fill(180, 130, 60);
+    translate(0, -8, 0);
+    cylinder(20, 4);
+    fill(210, 160, 80);
+    cylinder(16, 3);
+    fill(30, 120, 210);
+    push(); translate(-6, 14, 0); box(7, 18, 7); pop();
+    push(); translate(6, 14, 0); box(7, 18, 7); pop();
+    pop();
+}
+
+function desenharCaminhao() {
+    if (caminhao.viajando) return;
+    push();
+    translate(caminhao.x, 12, caminhao.z);
+    fill(200, 50, 50);
+    box(50, 20, 40);
+    fill(100, 100, 100);
+    push(); translate(-20, -8, 0); sphere(8); pop();
+    push(); translate(20, -8, 0); sphere(8); pop();
+    fill(255, 200, 0);
+    push(); translate(0, -15, 18); box(30, 8, 10); pop();
+    fill(255, 255, 255);
+    textSize(10);
+    textAlign(CENTER, CENTER);
+    text(`🚛 ${caminhao.vacasCarregadas}/6`, 0, -15);
+    text(`150💰/vaca`, 0, 22);
+    pop();
+}
+
+function desenharVacaSeguindo() {
+    if (vacaSegurando) {
+        push();
+        translate(vacaSegurando.x, 18, vacaSegurando.z);
+        rotateY(vacaSegurando.angulo);
+        fill(245,245,245);
+        box(32, 26, 50);
+        fill(230,210,190);
+        translate(0, -6, 26);
+        box(22, 22, 22);
+        fill(200,180,150);
+        translate(-8, -12, 5);
+        cylinder(4, 12);
+        translate(16, 0, 0);
+        cylinder(4, 12);
+        fill(0);
+        translate(-8, 2, 11);
+        sphere(3);
+        translate(16, 0, 0);
+        sphere(3);
+        pop();
+    }
+}
+
+function draw() {
+    if(!jogoIniciado) { background(20,40,20); return; }
+    
+    tempoCiclo += 1/60;
+    if(tempoCiclo >= cicloDuracao) {
+        tempoCiclo = 0;
+        estagioDia = (estagioDia+1)%3;
+        let ind = document.getElementById('time-indicator');
+        if(estagioDia===0) ind.innerHTML="🌞 DIA";
+        else if(estagioDia===1) ind.innerHTML="🌅 TARDE";
+        else ind.innerHTML="🌙 NOITE";
+    }
+    
+    atualizarCrescimentoPlantas(1/60);
+    atualizarCaminhao();
+    matarVacaComTrator();
+    manterVacasNoCercado();
+    atualizarVacaSeguindo();
+    
+    // Sistema de bônus
+    bonusTimer++;
+    if (bonusTimer >= bonusSpawnInterval) {
+        bonusTimer = 0;
+        spawnBonus();
+    }
+    for (let i = 0; i < bonusItems.length; i++) {
+        if (!bonusItems[i].update()) {
+            bonusItems.splice(i, 1);
+            i--;
+        }
+    }
+    coletarBonus();
+    
+    if (warningTimer > 0) warningTimer--;
+    
+    let movendo = false;
+    if(noTrator && (keyIsDown(87)||keyIsDown(UP_ARROW)||keyIsDown(83)||keyIsDown(DOWN_ARROW)) && getCombustivelAtual()>0) {
+        movendo = true;
+        esteiraRotacao += veiculoAtual.velocidade * 0.5;
+        rodaRotacao += veiculoAtual.velocidade * 0.35;
+    }
+    
+    atualizarMovimento();
+    
+    if (modoColheitadeira && noTrator) colherComColheitadeira();
+    
+    for(let a of gado) {
+        a.x += sin(a.direcao)*a.velocidade;
+        a.z += cos(a.direcao)*a.velocidade;
+        a.angulo = atan2(sin(a.direcao), cos(a.direcao));
+        if(random()<0.02) a.direcao = random(TWO_PI);
+    }
+    
+    if(dist(tratorX, tratorZ, posto.x, posto.z) < 55 && noTrator && getCombustivelAtual()<combustivelMax) reabastecer();
+    if(dist(tratorX, tratorZ, mercado.x, mercado.z) < 60 && noTrator) {
+        let temColheita = false;
+        for(let key in colheitasInventario) if(colheitasInventario[key] > 0) temColheita = true;
+        if(temColheita && frameCount%30===0) venderColheita();
+    }
+    
+    if(movendo && noTrator) consumirComb(veiculoAtual.consumo/60);
+    
+    if(movendo && noTrator && getCombustivelAtual()>0 && frameCount%8===0) {
+        fumacaParticles.push({ x:-20, y:-30, z:-20, size:random(5,12), life:255, vx:random(-0.5,0.5), vy:random(-1,-0.3), vz:random(-0.5,0.5), cor: [100,100,100] });
+    }
+    for(let i=fumacaParticles.length-1; i>=0; i--) {
+        let p=fumacaParticles[i];
+        p.x+=p.vx; p.y+=p.vy; p.z+=p.vz;
+        p.life-=5;
+        if(p.life<=0) fumacaParticles.splice(i,1);
+    }
+    
+    atualizarUI();
+    let cores = getCoresHorario();
+    background(cores.bg[0], cores.bg[1], cores.bg[2]);
+    ambientLight(cores.ambientInt);
+    directionalLight(cores.luzDir[0], cores.luzDir[1], cores.luzDir[2], 0.5,0.8,-0.6);
+    pointLight(200*cores.intensidade,200*cores.intensidade,150*cores.intensidade,0,100,0);
+    
+    push(); translate(0,25,0); rotateX(HALF_PI); fill(45,120,45); plane(2000,2000); pop();
+    push(); fill(101,67,33);
+    for(let i=-700;i<=700;i+=90) { push(); translate(i,26,-280); box(55,5,550); pop(); }
+    pop();
+    
+    desenharPosto();
+    desenharMercado();
+    desenharCidade();
+    for(let a of arvores) desenharArvore(a.x, a.z);
+    desenharCercado(250,50,15,260,220);
+    for(let a of gado) desenharGado(a.x, a.z, a.angulo);
+    desenharCaminhao();
+    desenharVacaSeguindo();
+    for(let bonus of bonusItems) bonus.display();
+    
+    for(let p of plantas) {
+        let sInfo = sementesDisponiveis[p.tipo];
+        let altura = 8 + p.estagio * 8;
+        push();
+        translate(p.x, 10 + p.estagio * 3, p.z);
+        fill(sInfo.cor[0], sInfo.cor[1], sInfo.cor[2]);
+        cylinder(12, altura);
+        fill(210,180,60);
+        translate(0, -altura/2, 0);
+        sphere(6 + p.estagio * 2);
+        fill(255,215,0);
+        textSize(14);
+        textAlign(CENTER, CENTER);
+        if(p.estagio === 3) text(sInfo.emoji, 0, -altura/2 - 5);
+        else {
+            fill(200,200,200);
+            textSize(9);
+            let porcentagem = Math.floor((p.tempoEstagio / (sInfo.tempoCrescimento / 3)) * 100);
+            text(Math.floor(p.estagio*33.3 + porcentagem/3) + "%", 0, -altura/2 - 5);
+        }
+        pop();
+    }
+    
+    if(noTrator) {
+        let camX = tratorX - sin(tratorAngulo)*220;
+        let camZ = tratorZ - cos(tratorAngulo)*220;
+        camera(camX, -140, camZ, tratorX, 0, tratorZ, 0,1,0);
+    } else {
+        let camX = jogadorX - sin(jogadorAngulo)*150;
+        let camZ = jogadorZ - cos(jogadorAngulo)*150;
+        camera(camX, -100, camZ, jogadorX, 0, jogadorZ, 0,1,0);
+    }
+    
+    if(modoColheitadeira && noTrator) desenharColheitadeiraComEsteiras();
+    else desenharTratorComEsteiras();
+    
+    if(faroisLigados && noTrator) {
+        push(); translate(tratorX,12,tratorZ); rotateY(tratorAngulo);
+        pointLight(255,220,150,-20,0,45);
+        pointLight(255,220,150,20,0,45);
+        pop();
+    }
+    
+    for(let p of fumacaParticles) { 
+        push(); translate(p.x, p.y, p.z); 
+        if(p.cor) fill(p.cor[0], p.cor[1], p.cor[2], p.life);
+        else fill(100,100,100,p.life);
+        noStroke(); sphere(p.size); pop(); 
+    }
+    if(!noTrator) desenharJogadorSimples();
+    
+    if(msgTimer > 0) {
+        push(); fill(0,0,0,210); rect(-width/2+30, height/2-90, width-60, 55, 15);
+        fill(255,215,0); textSize(16); textAlign(CENTER,CENTER);
+        text(mensagemAviso, 0, height/2-63);
+        msgTimer--;
+        pop();
+    }
+    
+    if (warningTimer > 0 && warningMessage) {
+        push();
+        fill(255,100,0,220);
+        rect(-width/2 + 50, height/2 - 160, width - 100, 45, 20);
+        fill(255,255,200);
+        textSize(18);
+        textAlign(CENTER, CENTER);
+        text("⚠️ " + warningMessage + " ⚠️", 0, height/2 - 138);
+        pop();
+    }
+    
+    if (!modoColheitadeira && noTrator) {
+        for(let p of plantas) {
+            if(p.estagio === 3 && dist(tratorX, tratorZ, p.x, p.z) < 70) {
+                push(); translate(p.x, 35, p.z); fill(255,100,0,220); textSize(14); textAlign(CENTER, CENTER);
+                text("🔴 ATIVE A COLHEITADEIRA (SHIFT)!", 0, -20); pop();
+                break;
+            }
+        }
+    }
+    
+    if (modoColheitadeira && noTrator) {
+        push(); fill(255,140,0,200); rect(-width/2, height/2 - 50, width, 40);
+        fill(255,255,255); textSize(18); textAlign(CENTER, CENTER);
+        text("🌾 COLHEITADEIRA ATIVA! Colheita + Bônus! 🌾", 0, height/2 - 32); pop();
+    }
+}
+
+// Funções de desenho auxiliares
+function desenharEsteira(l, a, c, cor, r) { push(); fill(cor[0], cor[1], cor[2]); box(l, a, c); fill(80,80,80); for(let i=-c/2+15; i<=c/2-15; i+=20) { push(); translate(-l/2-5,0,i); rotateX(HALF_PI); cylinder(a/1.8,8); pop(); push(); translate(l/2+5,0,i); rotateX(HALF_PI); cylinder(a/1.8,8); pop(); } pop(); }
+function desenharTratorComEsteiras() { push(); translate(tratorX,17,tratorZ); rotateY(tratorAngulo); fill(veiculoAtual.cor[0],veiculoAtual.cor[1],veiculoAtual.cor[2]); box(58,26,88); fill(100,200,240); push(); translate(0,-20,-16); box(46,30,46); pop(); fill(veiculoAtual.corSec[0],veiculoAtual.corSec[1],veiculoAtual.corSec[2]); push(); translate(0,-18,0); box(50,7,52); pop(); push(); translate(-32,8,0); rotateZ(esteiraRotacao*0.3); desenharEsteira(20,18,70,[60,60,60],esteiraRotacao); pop(); push(); translate(32,8,0); rotateZ(esteiraRotacao*0.3); desenharEsteira(20,18,70,[60,60,60],esteiraRotacao); pop(); fill(80); push(); translate(-18,-24,-20); cylinder(5,36); pop(); push(); translate(0,-34,0); textSize(22); text(veiculoAtual.emoji,0,0); pop(); pop(); }
+function desenharColheitadeiraComEsteiras() { push(); translate(tratorX,18,tratorZ); rotateY(tratorAngulo); fill(255,140,0); box(70,35,100); fill(100,200,240); push(); translate(0,-25,-20); box(50,35,50); pop(); fill(200,100,0); push(); translate(0,-45,-20); box(55,10,60); pop(); fill(150,150,150); push(); translate(0,-15,-65); box(80,15,10); pop(); push(); translate(-38,8,0); rotateZ(esteiraRotacao*0.35); desenharEsteira(22,20,85,[55,55,55],esteiraRotacao); pop(); push(); translate(38,8,0); rotateZ(esteiraRotacao*0.35); desenharEsteira(22,20,85,[55,55,55],esteiraRotacao); pop(); push(); translate(0,-55,-10); textSize(25); text("🌾",0,0); pop(); pop(); }
+function desenharMercado() { push(); translate(mercado.x,8,mercado.z); fill(210,180,140); box(70,30,70); fill(160,100,60); translate(0,-25,0); box(80,15,80); fill(200,50,50); translate(0,0,35); box(20,20,10); fill(255,215,0); textSize(14); text("🛒 MERCADO",0,-15); pop(); }
+function desenharGado(x,z,ang) { push(); translate(x,18,z); rotateY(ang); fill(245,245,245); box(32,26,50); fill(230,210,190); translate(0,-6,26); box(22,22,22); fill(200,180,150); translate(-8,-12,5); cylinder(4,12); translate(16,0,0); cylinder(4,12); fill(0); translate(-8,2,11); sphere(3); translate(16,0,0); sphere(3); pop(); }
+function desenharArvore(x,z) { push(); translate(x,0,z); fill(110,70,30); cylinder(15,60); fill(40,160,40); translate(0,-55,0); sphere(35); fill(60,190,60); sphere(22); pop(); }
+function desenharCercado(x,z,y,l,p) { push(); translate(x,y,z); for(let i=-l/2;i<=l/2;i+=45){ fill(160,100,40); push(); translate(i,0,-p/2); box(10,55,10); pop(); push(); translate(i,0,p/2); box(10,55,10); pop(); } for(let i=-p/2;i<=p/2;i+=45){ fill(160,100,40); push(); translate(-l/2,0,i); box(10,55,10); pop(); push(); translate(l/2,0,i); box(10,55,10); pop(); } pop(); }
+function desenharCidade() { push(); translate(550,0,-450); for(let i=0;i<8;i++){ push(); translate(i*65,30,0); fill(100,100,140); box(45,110,45); fill(255,255,150); for(let j=0;j<5;j++){ push(); translate(0,-40+j*22,20); box(14,14,4); pop(); } pop(); } pop(); }
+function desenharPosto() { push(); translate(posto.x,5,posto.z); fill(200,200,100); box(60,10,60); fill(220,100,50); translate(0,25,0); box(70,5,70); fill(150,150,150); translate(-20,-10,-15); box(15,40,15); fill(50,50,50); translate(0,-15,0); cylinder(4,20); fill(255,200,50); translate(0,-30,0); box(30,5,20); fill(0); textSize(12); text("⛽",0,0); pop(); }
+function atualizarMovimento() { let vel = noTrator ? veiculoAtual.velocidade : 3.2; if(noTrator && getCombustivelAtual()<=0) vel=0; if(keyIsDown(87)||keyIsDown(UP_ARROW)) { if(noTrator){ tratorX+=sin(tratorAngulo)*vel; tratorZ+=cos(tratorAngulo)*vel; } else { jogadorX+=sin(jogadorAngulo)*vel; jogadorZ+=cos(jogadorAngulo)*vel; } } if(keyIsDown(83)||keyIsDown(DOWN_ARROW)) { let vb=vel*0.6; if(noTrator){ tratorX-=sin(tratorAngulo)*vb; tratorZ-=cos(tratorAngulo)*vb; } else { jogadorX-=sin(jogadorAngulo)*vb; jogadorZ-=cos(jogadorAngulo)*vb; } } if(keyIsDown(65)||keyIsDown(LEFT_ARROW)) { if(noTrator) tratorAngulo+=0.045; else jogadorAngulo+=0.055; } if(keyIsDown(68)||keyIsDown(RIGHT_ARROW)) { if(noTrator) tratorAngulo-=0.045; else jogadorAngulo-=0.055; } if(noTrator){ tratorX=constrain(tratorX,-650,700); tratorZ=constrain(tratorZ,-480,480); } else { jogadorX=constrain(jogadorX,-650,700); jogadorZ=constrain(jogadorZ,-480,480); } }
+</script>
+</body>
+</html>
